@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>سعر الذهب</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet"/>
+  <style>
+    :root{--gold:#C9A84C;--gold-light:#F0D080;--bg:#0A0A0F;--surface:#12121A;--surface2:#1A1A28;--text:#F0E8D0;--muted:#6B6580;}
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{background:var(--bg);color:var(--text);font-family:'Cairo',sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;}
+    .wrap{width:100%;max-width:500px;padding:1.5rem;}
+    .hdr{text-align:center;margin-bottom:1.8rem;}
+    .ico{font-size:3rem;display:block;animation:glow 3s ease-in-out infinite;}
+    @keyframes glow{0%,100%{filter:drop-shadow(0 0 12px rgba(201,168,76,.5))}50%{filter:drop-shadow(0 0 28px rgba(201,168,76,.9))}}
+    h1{font-size:1.8rem;font-weight:900;background:linear-gradient(135deg,var(--gold-light),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+    .sub{color:var(--muted);font-size:.82rem;margin-top:.3rem;}
+    .card{background:var(--surface);border:1px solid rgba(201,168,76,.2);border-radius:20px;padding:1.8rem;margin-bottom:1rem;position:relative;overflow:hidden;}
+    .card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);}
+    .lbl{font-size:.75rem;color:var(--muted);letter-spacing:2px;margin-bottom:.8rem;}
+    .prow{display:flex;align-items:flex-end;gap:.4rem;margin-bottom:.4rem;}
+    .pval{font-size:3rem;font-weight:900;color:var(--gold-light);line-height:1;}
+    .pcur{font-size:1.2rem;color:var(--gold);margin-bottom:.4rem;}
+    .punit{font-size:.76rem;color:var(--muted);margin-bottom:.8rem;}
+    .badge{display:inline-flex;align-items:center;gap:.3rem;padding:.28rem .8rem;border-radius:100px;font-size:.82rem;font-weight:700;}
+    .neutral{background:rgba(201,168,76,.1);color:var(--gold);border:1px solid rgba(201,168,76,.25);}
+    .up{background:rgba(34,197,94,.12);color:#4ade80;border:1px solid rgba(34,197,94,.3);}
+    .down{background:rgba(239,68,68,.12);color:#f87171;border:1px solid rgba(239,68,68,.3);}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;margin-bottom:1rem;}
+    .mini{background:var(--surface);border:1px solid rgba(201,168,76,.12);border-radius:14px;padding:1.1rem;}
+    .mlbl{font-size:.7rem;color:var(--muted);margin-bottom:.35rem;}
+    .mval{font-size:1.1rem;font-weight:700;}
+    .conv{background:var(--surface);border:1px solid rgba(201,168,76,.15);border-radius:16px;padding:1.3rem;margin-bottom:1rem;}
+    .ctit{font-size:.76rem;color:var(--muted);letter-spacing:1.5px;margin-bottom:.9rem;}
+    .crow{display:flex;align-items:center;gap:.7rem;}
+    input{flex:1;background:var(--surface2);border:1px solid rgba(201,168,76,.2);border-radius:10px;padding:.65rem 1rem;color:var(--gold-light);font-family:'Cairo',sans-serif;font-size:1rem;font-weight:700;outline:none;text-align:center;}
+    input:focus{border-color:var(--gold);}
+    .csep{color:var(--gold);font-size:1.3rem;}
+    .cres{flex:1;text-align:center;background:var(--surface2);border:1px solid rgba(201,168,76,.1);border-radius:10px;padding:.65rem 1rem;font-size:1rem;font-weight:700;color:var(--gold-light);}
+    .csub{display:flex;justify-content:space-between;margin-top:.45rem;font-size:.7rem;color:var(--muted);}
+    .btn{width:100%;background:linear-gradient(135deg,rgba(201,168,76,.2),rgba(201,168,76,.1));border:1px solid rgba(201,168,76,.35);border-radius:14px;padding:.95rem;color:var(--gold-light);font-family:'Cairo',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.5rem;transition:.25s;}
+    .btn:hover:not(:disabled){background:linear-gradient(135deg,rgba(201,168,76,.35),rgba(201,168,76,.2));transform:translateY(-1px);}
+    .btn:disabled{opacity:.6;cursor:not-allowed;}
+    .status{text-align:center;margin-top:1rem;font-size:.74rem;color:var(--muted);}
+    .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-left:5px;vertical-align:middle;}
+    .live{background:#4ade80;box-shadow:0 0 8px #4ade80;}
+    .err{background:#f87171;}
+    .spin{background:var(--gold);animation:glow 1s ease infinite;}
+    .ebox{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.25);border-radius:12px;padding:.9rem;color:#f87171;font-size:.83rem;margin-bottom:1rem;display:none;}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hdr">
+    <span class="ico">🥇</span>
+    <h1>سعر الذهب</h1>
+    <p class="sub">مقابل الدولار الأمريكي · XAU/USD</p>
+  </div>
+  <div class="ebox" id="eb"></div>
+  <div class="card">
+    <div class="lbl">السعر الحالي · للأونصة</div>
+    <div class="prow"><span class="pval" id="pv">----</span><span class="pcur">$</span></div>
+    <div class="punit">أونصة تروي = 31.1 غرام</div>
+    <span class="badge neutral" id="badge">⏳ جاري التحميل...</span>
+  </div>
+  <div class="grid">
+    <div class="mini"><div class="mlbl">📈 أعلى سعر</div><div class="mval" id="hi">---</div></div>
+    <div class="mini"><div class="mlbl">📉 أدنى سعر</div><div class="mval" id="lo">---</div></div>
+    <div class="mini"><div class="mlbl">🔓 الافتتاح</div><div class="mval" id="op">---</div></div>
+    <div class="mini"><div class="mlbl">⏱️ آخر تحديث</div><div class="mval" id="tm" style="font-size:.85rem">---</div></div>
+  </div>
+  <div class="conv">
+    <div class="ctit">🔄 محوّل الغرامات ← دولار</div>
+    <div class="crow">
+      <input type="number" id="gr" value="1" min="0" step="0.1"/>
+      <span class="csep">→</span>
+      <div class="cres" id="usd">---</div>
+    </div>
+    <div class="csub"><span>غرام ذهب</span><span>دولار $</span></div>
+  </div>
+  <button class="btn" id="btn" onclick="load()"><span id="bi">🔄</span> تحديث السعر</button>
+  <div class="status" id="st"><span class="dot spin"></span> جاري جلب البيانات...</div>
+</div>
+<script>
+let oz=null;
+async function load(){
+  const btn=document.getElementById('btn');
+  btn.disabled=true;document.getElementById('bi').textContent='⏳';
+  document.getElementById('eb').style.display='none';
+  setSt('spin','جاري جلب البيانات...');
+  try{
+    const r=await fetch('/api/gold');
+    const d=await r.json();
+    if(d.error){showErr('❌ '+d.error);setSt('err','خطأ');}
+    else render(d);
+  }catch(e){showErr('⚠️ خطأ في الاتصال');setSt('err','فشل');}
+  btn.disabled=false;document.getElementById('bi').textContent='🔄';
+}
+function render(d){
+  oz=d.price;
+  document.getElementById('pv').textContent=d.price.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const b=document.getElementById('badge');
+  if(d.ch!==null&&d.chp!==null){const up=d.ch>=0;b.className='badge '+(up?'up':'down');b.textContent=(up?'▲':'▼')+' '+Math.abs(d.ch).toFixed(2)+' ('+Math.abs(d.chp).toFixed(2)+'%)';}
+  else{b.className='badge neutral';b.textContent='📊 لا توجد بيانات';}
+  const f=v=>v?'$'+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'---';
+  document.getElementById('hi').textContent=f(d.high);
+  document.getElementById('lo').textContent=f(d.low);
+  document.getElementById('op').textContent=f(d.open);
+  const n=new Date();
+  document.getElementById('tm').textContent=n.toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'});
+  setSt('live','آخر تحديث: '+n.toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'}));
+  conv();
+}
+function conv(){
+  const g=parseFloat(document.getElementById('gr').value)||0;
+  const el=document.getElementById('usd');
+  if(!oz||g<=0){el.textContent='---';return;}
+  el.textContent='$'+(g/31.1035*oz).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function showErr(m){const e=document.getElementById('eb');e.textContent=m;e.style.display='block';}
+function setSt(t,m){document.getElementById('st').innerHTML=`<span class="dot ${t}"></span> ${m}`;}
+document.addEventListener('DOMContentLoaded',()=>{document.getElementById('gr').addEventListener('input',conv);load();});
+setInterval(load,60000);
+</script>
+</body>
+</html>
+
